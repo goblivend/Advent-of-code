@@ -56,6 +56,24 @@ library AOC2025
 
     default-language: GHC2021
 
+library AOC2026
+    import:           warnings, days_new
+    exposed-modules: AOC2026
+
+    hs-source-dirs:   2026
+    build-depends: base,
+                    extra,
+                    split,
+                    matrix,
+                    regex-tdfa,
+                    containers,
+                    Unique,
+                    JuicyPixels,
+                    parallel,
+                   AOC
+
+    default-language: GHC2021
+
 executable AdventOfCode
     import:           warnings
     hs-source-dirs:   .
@@ -66,6 +84,7 @@ executable AdventOfCode
                       containers,
                       base,
                       AOC,
-                      AOC2025
+                      AOC2025,
+                      AOC2026
 
     default-language: GHC2021

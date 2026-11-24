@@ -24,15 +24,18 @@ defaultOptionsFinalDay =
     Option ['h'] ["help"] (NoArg Help) "Display the help message"
   ]
 
+inputFolder :: Int -> Int -> String
+inputFolder year day = printf "%d/Day%02d/" year day
+
 defaultInput :: Int -> Int -> String
-defaultInput year day = printf "%d/Day%02d/input.txt" year day
+defaultInput year day = inputFolder year day ++ "input.txt"
 
 getDefaultFlags :: Int -> Int -> [String] -> (Bool, String, Bool, Bool)
 getDefaultFlags year day args = (help, input, both || p1, both || p2)
   where
     (flags, _, _) = getOpt (ReturnInOrder Input) defaultOptions args
     help = Help `elem` flags
-    input = orDefault (defaultInput year day) [f | Input f <- flags]
+    input = orDefault (defaultInput year day) [inputFolder year day ++ f | Input f <- flags]
     p1 = Part1 `elem` flags
     p2 = Part2 `elem` flags
     both = p1 == p2

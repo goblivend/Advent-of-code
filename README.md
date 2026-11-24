@@ -16,28 +16,36 @@ You need to execute it like
 . build_day.sh [hs]
 ```
 
+### Run on the Docker :
+
+```sh
+make run
+# Or specify args
+make run EXEC_ARGS="-h"
+make run EXEC_ARGS="-y 2025 -d 2 shortinput.txt"
+```
+
 ### Profiling :
 
 Build the Haskell Docker Image:
 
 ```sh
 docker build -t haskell-aoc .
-
 ```
 
 Create a haskell Docker
 ```sh
-docker run -it --rm --name haskell-aoc haskell-aoc
+docker run -it --name haskell-aoc haskell-aoc
 ```
 Keep it running in the background in order to launch your solutions on it
 
 #### Text based :
 
 ```sh
-make profiling
+make profile
 ```
 
-which will run the profiling on the docker and create the result file as `DayXX.prof`
+which will run the profiling on the docker and create the result file as `AdventOfCode.prof`
 
 #### Visual Explorer
 

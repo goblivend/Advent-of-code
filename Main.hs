@@ -1,5 +1,6 @@
 import AOC.Cli (orDefault)
 import AOC2025 (run2025)
+import AOC2026 (run2026)
 import Data.Map (Map)
 import Data.Map qualified as M
 import Data.Time.Calendar
@@ -11,7 +12,7 @@ date :: IO (Integer, Int, Int) -- :: (year, month, day)
 date = getCurrentTime >>= return . toGregorian . utctDay
 
 years :: Map Integer (Int -> [String] -> IO ())
-years = M.fromAscList [(2025, run2025)]
+years = M.fromAscList [(2025, run2025), (2026, run2026)]
 
 data Flag = Year Integer | Day Int | Help
   deriving (Eq, Show)

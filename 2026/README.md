@@ -1,0 +1,72 @@
+---
+title: 2026
+---
+
+This year will do it in Haskell, but might try few days in Rust as well
+
+- [ ] [Day 1](./Day01/README.md) ()
+- [ ] [Day 2](./Day02/README.md) ()
+- [ ] [Day 3](./Day03/README.md) ()
+- [ ] [Day 4](./Day04/README.md) ()
+- [ ] [Day 5](./Day05/README.md) ()
+- [ ] [Day 6](./Day06/README.md) ()
+- [ ] [Day 7](./Day07/README.md) ()
+- [ ] [Day 8](./Day08/README.md) ()
+- [ ] [Day 9](./Day09/README.md) ()
+- [ ] [Day 10](./Day10/README.md) ()
+- [ ] [Day 11](./Day11/README.md) ()
+- [ ] [Day 12](./Day12/README.md) ()
+
+---
+
+## Feedback
+
+### Day 1:
+
+[Code explanation](./Day01/README.md)
+
+### Day 2:
+
+[Code explanation](./Day02/README.md)
+
+
+### Day 3:
+
+[Code explanation](./Day03/README.md)
+
+### Day 4:
+
+[Code explanation](./Day04/README.md)
+
+### Day 5:
+
+[Code explanation](./Day05/README.md)
+
+### Day 6:
+
+[Code explanation](./Day06/README.md)
+
+### Day 7:
+
+[Code explanation](./Day07/README.md)
+
+### Day 8:
+
+[Code explanation](./Day08/README.md)
+
+### Day 9:
+
+[Code explanation](./Day09/README.md)
+
+
+### Day 10:
+
+[Code explanation](./Day10/README.md)
+
+### Day 11:
+
+[Code explanation](./Day11/README.md)
+
+### Day 12:
+
+[Code explanation](./Day12/README.md)
