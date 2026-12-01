@@ -1,17 +1,10 @@
 CONTAINER_NAME=haskell-aoc
 SRC=Main.hs AdventOfCode.cabal stack.yml haskell
-TARGET=Day01
 SETUP_STAMP_DIR ?= .setup-stamps
 EXEC_ARGS ?= input.txt
 YEAR_DIRS := $(patsubst %/,%,$(wildcard 202?/))
 SETUP_YEAR_TARGETS := $(addprefix setup-,$(YEAR_DIRS))
-all: $(TARGET)
-
-$(TARGET): $(SRC)
-	ghc -O3 $(SRC)
-
-clean:
-	$(RM) ./Day01 ./Day01.o ./Day01.hi
+all: run
 
 .PHONY: setup-root $(SETUP_YEAR_TARGETS)
 
@@ -47,4 +40,4 @@ run: setup
 	docker exec -it $(CONTAINER_NAME) cabal build
 	docker exec -it $(CONTAINER_NAME) ./run $(EXEC_ARGS)
 
-.PHONY: all $(TARGET) clean setup profile run
+.PHONY: all setup profile run

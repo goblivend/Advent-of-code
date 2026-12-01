@@ -1,22 +1,19 @@
-FROM haskell:9.6.6
+FROM haskell:9.10.3-slim-bookworm
 
 # Install best text editor
 RUN apt-get update && apt-get install -y vim
 
 RUN cabal update
 
+WORKDIR /home/aoc
+
 # Copy base project to force cabal to install dependencies in the image
-COPY ./haskell /home/haskell
-
-WORKDIR /home/haskell
-
-# Installing the program's dependencies
-RUN cabal build
+COPY ./AdventOfCode.cabal /home/aoc/AdventOfCode.cabal
 
 # Installing the profiling dependencies
-RUN cabal build --enable-profiling
+RUN cabal build --only-dependencies --enable-profiling
 
-RUN echo '#!/bin/sh\n ./dist-newstyle/build/x86_64-linux/ghc-9.6.6/Main-0.1.0.0/x/Main/build/Main/Main +RTS -p -RTS $@' > profile && chmod u+x profile
-RUN echo '#!/bin/sh\n ./dist-newstyle/build/x86_64-linux/ghc-9.6.6/Main-0.1.0.0/x/Main/build/Main/Main $@' > run && chmod u+x run
+RUN echo '#!/bin/sh\n ./dist-newstyle/build/x86_64-linux/ghc-9.10.3/AdventOfCode-0.1.0.0/x/AdventOfCode/build/AdventOfCode/AdventOfCode +RTS -p -RTS $@' > profile && chmod u+x profile
+RUN echo '#!/bin/sh\n ./dist-newstyle/build/x86_64-linux/ghc-9.10.3/AdventOfCode-0.1.0.0/x/AdventOfCode/build/AdventOfCode/AdventOfCode $@' > run && chmod u+x run
 
 CMD ["bash"]
