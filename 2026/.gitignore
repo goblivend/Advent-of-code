@@ -9,3 +9,4 @@
 *.swp
 *.prof
 __pycache__/
+input.txt

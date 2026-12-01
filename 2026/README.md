@@ -4,7 +4,7 @@ title: 2026
 
 This year will do it in Haskell, but might try few days in Rust as well
 
-- [ ] [Day 1](./Day01/README.md) ()
+- [x] [Day 1](./Day01/README.md) (0.005s)
 - [ ] [Day 2](./Day02/README.md) ()
 - [ ] [Day 3](./Day03/README.md) ()
 - [ ] [Day 4](./Day04/README.md) ()
@@ -22,6 +22,8 @@ This year will do it in Haskell, but might try few days in Rust as well
 ## Feedback
 
 ### Day 1:
+
+Today was a nice simple puzzle, perfect to take the rust off.
 
 [Code explanation](./Day01/README.md)
 

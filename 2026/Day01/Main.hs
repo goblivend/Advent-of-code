@@ -3,26 +3,21 @@ module Day01.Main (day01) where
 import AOC.Cli (defaultUsage, getDefaultFlags)
 import AOC.Runtime (printRuntime)
 import Control.Monad (when)
-import Control.Parallel.Strategies (parMap, rseq)
-import Data.List (group, sort, sortOn, subsequences)
-import Data.List.Extra (maximumOn, minimumOn)
-import Data.Map (Map)
-import Data.Map qualified as M (adjust, delete, filter, fromAscList, keys, null, size, (!))
-import Data.Maybe (fromJust, isJust, listToMaybe)
-import Data.Tuple.Extra (first, second)
+import Data.List (group, sort, sortOn)
+import Data.Tuple.Extra ((&&&))
 
-type Input = Int
+type Input = [(Int, Int)]
 
 type Output = Int
 
 parseInput :: String -> Input
-parseInput = const 42
+parseInput = sortOn fst . map (length &&& head) . group . sort . map read . lines
 
 part1 :: Input -> Output
-part1 = const 42
+part1 = product . take 3 . map snd . reverse
 
-part2 :: Input -> Int
-part2 = const 42
+part2 :: Input -> Output
+part2 = product . take 3 . map snd
 
 day01 :: [String] -> IO ()
 day01 args = do
