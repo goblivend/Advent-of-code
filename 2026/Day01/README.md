@@ -51,3 +51,13 @@ Part2 is the same, except that my input is already correctly sorted
 part2 :: Input -> Output
 part2 = product . take 3 . map snd
 ```
+
+## Bonus part in shell
+
+For fun I decided to also make it in shell, and make it with as few chars as possible having the input as stdin
+
+```sh
+sort|uniq -c|sort|cut -sd\  -f8|(tee >(tail -3|paste -sd* ->&3)|head -3|paste -sd* -)3>&1|bc
+```
+
+and I landed on 93 characters for both solutions : single issue, the order between part1 and part2 is non deterministic

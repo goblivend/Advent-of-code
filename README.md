@@ -22,6 +22,7 @@ You need to execute it like
 make run
 # Or specify args
 make run EXEC_ARGS="-h"
+make run EXEC_ARGS="shortinput.txt"
 make run EXEC_ARGS="-y 2025 -d 2 shortinput.txt"
 ```
 
@@ -97,3 +98,9 @@ For More [details](./2024/README.md)
 Still in haskell, trying to explain my thoughts and clean the code as much as possible by using the language's design
 
 For More [details](./2025/README.md)
+
+### 2026
+
+Continuing as per last year's lead : mainly haskell with explanations, and perhaps also in other languages for fun like shell
+
+For More [details](./2026/README.md)
