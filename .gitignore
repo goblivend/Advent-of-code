@@ -3,3 +3,5 @@ Python/*/__pycache__/
 dist-newstyle/
 
 .setup-stamps/
+
+.env

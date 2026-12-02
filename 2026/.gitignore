@@ -10,3 +10,4 @@
 *.prof
 __pycache__/
 input.txt
+shortinput*.txt
