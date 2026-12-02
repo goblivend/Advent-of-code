@@ -3,26 +3,30 @@ module Day02.Main (day02) where
 import AOC.Cli (defaultUsage, getDefaultFlags)
 import AOC.Runtime (printRuntime)
 import Control.Monad (when)
-import Control.Parallel.Strategies (parMap, rseq)
-import Data.List (group, sort, sortOn, subsequences)
-import Data.List.Extra (maximumOn, minimumOn)
-import Data.Map (Map)
-import Data.Map qualified as M (adjust, delete, filter, fromAscList, keys, null, size, (!))
-import Data.Maybe (fromJust, isJust, listToMaybe)
-import Data.Tuple.Extra (first, second)
+import Data.List (elemIndex, sort)
+import Data.Maybe (catMaybes)
+import Data.Tuple.Extra (dupe, first)
 
-type Input = Int
+infixr 8 .:
+
+(.:) :: (c -> d) -> (a -> b -> c) -> a -> b -> d
+(.:) f g = \x y -> f (g x y)
+
+type Input = [Int]
 
 type Output = Int
 
 parseInput :: String -> Input
-parseInput = const 24
+parseInput = catMaybes . map ((flip elemIndex) "oygbvr")
+
+travel :: Int -> Int -> Int
+travel = ((+) 1) . (`mod` 6) . ((+) (-1)) .: (flip (-))
 
 part1 :: Input -> Output
-part1 = const 42
+part1 = sum . uncurry (zipWith travel) . first (-1 :) . dupe
 
-part2 :: Input -> Int
-part2 = const 42
+part2 :: Input -> Output
+part2 = part1 . reverse . sort
 
 day02 :: [String] -> IO ()
 day02 args = do

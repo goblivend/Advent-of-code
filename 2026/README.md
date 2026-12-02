@@ -5,7 +5,7 @@ title: 2026
 This year will do it in Haskell, but might try few days in Rust as well
 
 - [x] [Day 1](./Day01/README.md) (0.005s)
-- [ ] [Day 2](./Day02/README.md) ()
+- [x] [Day 2](./Day02/README.md) (0.000s)
 - [ ] [Day 3](./Day03/README.md) ()
 - [ ] [Day 4](./Day04/README.md) ()
 - [ ] [Day 5](./Day05/README.md) ()
@@ -25,9 +25,15 @@ This year will do it in Haskell, but might try few days in Rust as well
 
 Today was a nice simple puzzle, perfect to take the rust off.
 
+It took me 12mins to solve it but most of it was because I hadn't used Haskell in quite some time.
+
 [Code explanation](./Day01/README.md)
 
 ### Day 2:
+
+The rust comes off little by little, quite happy with today's solution, now that it is cleaned up
+
+Took 17mins for both parts, but I guess I could have taken a bit less time.
 
 [Code explanation](./Day02/README.md)
 
