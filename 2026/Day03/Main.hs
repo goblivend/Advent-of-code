@@ -3,26 +3,37 @@ module Day03.Main (day03) where
 import AOC.Cli (defaultUsage, getDefaultFlags)
 import AOC.Runtime (printRuntime)
 import Control.Monad (when)
-import Control.Parallel.Strategies (parMap, rseq)
-import Data.List (group, sort, sortOn, subsequences)
-import Data.List.Extra (maximumOn, minimumOn)
-import Data.Map (Map)
-import Data.Map qualified as M (adjust, delete, filter, fromAscList, keys, null, size, (!))
-import Data.Maybe (fromJust, isJust, listToMaybe)
-import Data.Tuple.Extra (first, second)
+import Data.Matrix (Matrix, (!))
+import Data.Matrix qualified as Mat
 
-type Input = Int
+type Input = Matrix Bool
 
 type Output = Int
 
+data Square = Square {x :: Int, y :: Int, s :: Int, s' :: Int}
+
 parseInput :: String -> Input
-parseInput = const 24
+parseInput = Mat.fromLists . map ((== '#') <$>) . lines
+
+isTreeSquare :: Matrix Bool -> Square -> Bool
+isTreeSquare forest (Square x y s s') = all (forest !) [(y, x), (y + s', x + s), (y + s, x - s'), (y + s' + s, x + s - s')]
+
+getSquareCorners :: Input -> [Square]
+getSquareCorners forest = [Square x y s 0 | x <- [1 .. w - 1], y <- [1 .. h - 1], s <- [1 .. min (w - x) (h - y)]]
+  where
+    w = Mat.ncols forest
+    h = Mat.nrows forest
 
 part1 :: Input -> Output
-part1 = const 42
+part1 forest = length . filter (isTreeSquare forest) $ getSquareCorners forest
 
-part2 :: Input -> Int
-part2 = const 42
+rotate :: Input -> Square -> [Square]
+rotate forest (Square x y s _) = [Square x y s s' | s' <- [max (-y + 1) (x + s - w) .. 0]]
+  where
+    w = Mat.ncols forest
+
+part2 :: Input -> Output
+part2 forest = length . filter (isTreeSquare forest) . concatMap (rotate forest) $ getSquareCorners forest
 
 day03 :: [String] -> IO ()
 day03 args = do

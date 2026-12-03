@@ -6,7 +6,7 @@ This year will do it in Haskell, but might try few days in Rust as well
 
 - [x] [Day 1](./Day01/README.md) (0.005s)
 - [x] [Day 2](./Day02/README.md) (0.000s)
-- [ ] [Day 3](./Day03/README.md) ()
+- [x] [Day 3](./Day03/README.md) (0.230s)
 - [ ] [Day 4](./Day04/README.md) ()
 - [ ] [Day 5](./Day05/README.md) ()
 - [ ] [Day 6](./Day06/README.md) ()
@@ -39,6 +39,8 @@ Took 17mins for both parts, but I guess I could have taken a bit less time.
 
 
 ### Day 3:
+
+Today, I started taking out the notepad, to try and make the math for the solutions, this is getting interesting.
 
 [Code explanation](./Day03/README.md)
 
