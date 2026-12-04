@@ -6,23 +6,48 @@ import Control.Monad (when)
 import Control.Parallel.Strategies (parMap, rseq)
 import Data.List (group, sort, sortOn, subsequences)
 import Data.List.Extra (maximumOn, minimumOn)
-import Data.Map (Map)
 import Data.Map qualified as M (adjust, delete, filter, fromAscList, keys, null, size, (!))
 import Data.Maybe (fromJust, isJust, listToMaybe)
+import Data.Set (Set)
+import Data.Set qualified as S
 import Data.Tuple.Extra (first, second)
+import Debug.Trace
 
-type Input = Int
+type Input = [[Colors]]
 
 type Output = Int
 
+data Colors = Red | Orange | Yellow | Green | Blue | Violet | Any deriving (Ord, Eq, Show)
+
 parseInput :: String -> Input
-parseInput = const 24
+parseInput = map (map parseColor) . lines
+  where
+    parseColor 'r' = Red
+    parseColor 'o' = Orange
+    parseColor 'y' = Yellow
+    parseColor 'g' = Green
+    parseColor 'b' = Blue
+    parseColor 'v' = Violet
+    parseColor '?' = Any
+    parseColor c = error ("color not taken into account:" ++ show c)
+
+shortest :: [Colors] -> Int
+shortest cs = head $ filter isMatch [1 ..]
+  where
+    ncs = length cs
+    mcs = M.fromAscList $ zip [1 ..] $ map fillAny $ map S.singleton cs
+    fillAny s
+      | Any `S.member` s = S.fromList [Red, Orange, Yellow, Green, Blue, Violet]
+      | otherwise = s
+    isMatch n = all matchs [1 .. n]
+      where
+        matchs i = not . S.null $ foldl1 S.intersection [mcs M.! (i + n * j) | j <- [0 .. div ncs n], i + n * j <= ncs]
 
 part1 :: Input -> Output
-part1 = const 42
+part1 = sum . map shortest
 
 part2 :: Input -> Int
-part2 = const 42
+part2 = shortest . concat
 
 day04 :: [String] -> IO ()
 day04 args = do
