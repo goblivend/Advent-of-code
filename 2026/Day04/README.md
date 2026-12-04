@@ -70,4 +70,4 @@ part2 = shortest . concat
 
 This time the shell solution was a whole lot less fun, it works, but 10mins, and nothing interesting except the use of lists
 
-[Day04.sh](./day04.sh)
+[Day04.sh](https://github.com/goblivend/Advent-of-code/blob/main/2026/Day04/day04.sh)
