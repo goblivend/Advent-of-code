@@ -3,23 +3,18 @@ module Day05.Main (day05) where
 import AOC.Cli (defaultUsage, getDefaultFlags)
 import AOC.Runtime (printRuntime)
 import Control.Monad (when)
-import Control.Parallel.Strategies (parMap, rseq)
-import Data.Char
-import Data.List (group, sort, sortOn, subsequences)
-import Data.List.Extra (dropEnd1, maximumOn, minimumOn, replace, splitOn)
-import Data.List.Unique
-import Data.Map (Map)
-import Data.Map qualified as M
-import Data.Matrix (Matrix)
-import Data.Matrix qualified as Mat
-import Data.Maybe
+import Data.Char (isDigit)
+import Data.List.Extra (dropEnd1, replace, splitOn)
 import Data.Set (Set)
 import Data.Set qualified as S
-import Data.Tuple.Extra
-import Debug.Trace
-import Numeric
+import Data.Tuple.Extra (dupe)
+import Numeric (showOct)
 
 data Op = Oct | Bksp | Append (Int) | Mult (Int) | Div (Int) | Replace {src :: Int, dst :: Int} deriving (Show, Eq)
+
+type Input = [Op]
+
+type Output = Int
 
 readOp :: String -> Op
 readOp "[oct]" = Oct
@@ -33,10 +28,6 @@ readOp ('[' : l)
     s = read $ takeWhile isDigit l
     d = read . takeWhile isDigit . drop 2 $ dropWhile isDigit l
 readOp str = error ("Unknown str: " ++ show str)
-
-type Input = [Op]
-
-type Output = Int
 
 parseInput :: String -> Input
 parseInput = map readOp . splitOn " " . filter (/= '\n')
