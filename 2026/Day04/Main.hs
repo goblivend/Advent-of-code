@@ -3,15 +3,8 @@ module Day04.Main (day04) where
 import AOC.Cli (defaultUsage, getDefaultFlags)
 import AOC.Runtime (printRuntime)
 import Control.Monad (when)
-import Control.Parallel.Strategies (parMap, rseq)
-import Data.List (group, sort, sortOn, subsequences)
-import Data.List.Extra (maximumOn, minimumOn)
-import Data.Map qualified as M (adjust, delete, filter, fromAscList, keys, null, size, (!))
-import Data.Maybe (fromJust, isJust, listToMaybe)
-import Data.Set (Set)
+import Data.Map qualified as M (fromAscList, (!))
 import Data.Set qualified as S
-import Data.Tuple.Extra (first, second)
-import Debug.Trace
 
 type Input = [[Colors]]
 
