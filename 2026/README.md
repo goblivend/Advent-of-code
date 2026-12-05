@@ -8,7 +8,7 @@ This year will do it in Haskell, but might try few days in Rust as well
 - [x] [Day 2](./Day02/README.md) (0.000s)
 - [x] [Day 3](./Day03/README.md) (0.230s)
 - [x] [Day 4](./Day04/README.md) (0.020s)
-- [ ] [Day 5](./Day05/README.md) ()
+- [x] [Day 5](./Day05/README.md) (0.066s)
 - [ ] [Day 6](./Day06/README.md) ()
 - [ ] [Day 7](./Day07/README.md) ()
 - [ ] [Day 8](./Day08/README.md) ()
@@ -51,6 +51,8 @@ Took me a bit of time today, thought I could brute force it but got stuck at par
 [Code explanation](./Day04/README.md)
 
 ### Day 5:
+
+Today, I went completely in the wrong direction with part 1, which caused me to take more time than it should have for part2
 
 [Code explanation](./Day05/README.md)
 
