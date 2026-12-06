@@ -38,6 +38,6 @@ profile: setup
 
 run: setup
 	docker exec -it $(CONTAINER_NAME) cabal build
-	docker exec -it $(CONTAINER_NAME) ./run $(EXEC_ARGS)
+	docker exec -it $(CONTAINER_NAME) bash -c "time ./run $(EXEC_ARGS)"
 
 .PHONY: all setup profile run
