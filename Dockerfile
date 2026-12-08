@@ -1,7 +1,7 @@
 FROM haskell:9.10.3-slim-bookworm
 
 # Install best text editor
-RUN apt-get update && apt-get install -y vim
+RUN apt-get update && apt-get install -y vim z3
 
 RUN cabal update
 

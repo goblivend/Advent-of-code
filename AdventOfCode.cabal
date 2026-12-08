@@ -70,6 +70,7 @@ library AOC2026
                     Unique,
                     JuicyPixels,
                     parallel,
+                    sbv,
                    AOC
 
     default-language: GHC2021
