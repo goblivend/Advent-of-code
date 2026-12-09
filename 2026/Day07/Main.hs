@@ -22,7 +22,7 @@ import Data.Tuple.Extra
 import Debug.Trace
 import Text.Regex.TDFA ((=~))
 
-data Point = At {srcAt :: String, xy :: (Float, Float)} | Delta {srcDelta :: String, delta :: (Float, Float), destDelta :: String} | Between {srcBetween :: String, half :: String, destBetween :: String} deriving (Eq, Show)
+data Point = At {srcAt :: String, xy :: (Int, Int)} | Delta {srcDelta :: String, delta :: (Int, Int), destDelta :: String} | Between {srcBetween :: String, half :: String, destBetween :: String} deriving (Eq, Show)
 
 isBetween :: Point -> Bool
 isBetween (Between _ _ _) = True
@@ -39,10 +39,10 @@ keyOf (Between _ key _) = key
 
 type Input = [Point]
 
-type Output = Point
+type Output = IO String
 
 parseInput :: String -> Input
-parseInput = concat .  map snd . concatMap readPoint . lines
+parseInput = concat . map snd . concatMap readPoint . lines
   where
     _merge l l2
       | isJust atl = [fromJust atl]
@@ -91,10 +91,10 @@ opsOf input key = filter _related input
     _related (Delta k _ k') = key `elem` [k, k']
     _related (Between k k' k'') = key `elem` [k, k', k'']
 
-evalEq env (At k (x, y)) = (kx .== literal x) .&& (ky .== literal y)
+evalEq env (At k (x, y)) = (kx .== fromIntegral x) .&& (ky .== fromIntegral y)
   where
     (kx, ky) = env M.! k
-evalEq env (Delta k (x, y) k') = (kx .== literal x + kx') .&& (ky .== literal y + ky')
+evalEq env (Delta k (x, y) k') = (kx .== fromIntegral x + kx') .&& (ky .== fromIntegral y + ky')
   where
     (kx, ky) = (env M.! k)
     (kx', ky') = (env M.! k')
@@ -104,19 +104,20 @@ evalEq env (Between k' k k'') = (kx * (literal 2) .== kx' + kx'') .&& (ky * (lit
     (kx', ky') = env M.! k'
     (kx'', ky'') = env M.! k''
 
+-- sbvSolve :: Input -> String -> Output
 sbvSolve input key = do
-  let inpList =  input
+  let inpList = input
 
   let keys = S.toList $ relatedTo (S.singleton key) key inpList
   let eqs = nub $ concatMap (opsOf inpList) keys
 
   res <- sat $ do
-    symvar <- mapM (\k -> fmap (,) (sFloat (k ++ "_x")) <*> (sFloat (k ++ "_y"))) keys
+    symvar <- mapM (\k -> fmap (,) (sReal (k ++ "_x")) <*> (sReal (k ++ "_y"))) keys
     let env = M.fromList (zip keys symvar)
     let constraints = [evalEq env eq | eq <- eqs]
     return $ sAnd constraints
-  print $ trace (show res) 1
-  return $ (\m -> (m M.! (key ++ "_x"), m M.! (key ++ "_y"), length keys, length eqs)) $ getModelDictionary $ res --
+  -- print $ trace (show res) 1
+  return $ (\m -> (m M.! (key ++ "_x"), m M.! (key ++ "_y"))) $ getModelDictionary $ res --
 
 -- part1 :: Input -> Output
 part1 input = sbvSolve input "SHOVEL"
