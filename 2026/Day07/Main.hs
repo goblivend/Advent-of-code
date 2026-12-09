@@ -22,7 +22,7 @@ import Data.Tuple.Extra
 import Debug.Trace
 import Text.Regex.TDFA ((=~))
 
-data Point = At {srcAt :: String, xy :: (Integer, Integer)} | Delta {srcDelta :: String, delta :: (Integer, Integer), destDelta :: String} | Between {srcBetween :: String, half :: String, destBetween :: String} deriving (Eq, Show)
+data Point = At {srcAt :: String, xy :: (Float, Float)} | Delta {srcDelta :: String, delta :: (Float, Float), destDelta :: String} | Between {srcBetween :: String, half :: String, destBetween :: String} deriving (Eq, Show)
 
 isBetween :: Point -> Bool
 isBetween (Between _ _ _) = True
@@ -111,12 +111,12 @@ sbvSolve input key = do
   let eqs = nub $ concatMap (opsOf inpList) keys
 
   res <- sat $ do
-    symvar <- mapM (\k -> fmap (,) (sInteger (k ++ "_x")) <*> (sInteger (k ++ "_y"))) keys
+    symvar <- mapM (\k -> fmap (,) (sFloat (k ++ "_x")) <*> (sFloat (k ++ "_y"))) keys
     let env = M.fromList (zip keys symvar)
     let constraints = [evalEq env eq | eq <- eqs]
     return $ sAnd constraints
   print $ trace (show res) 1
-  return $ (\m -> (m, length keys, length eqs)) $ getModelDictionary $ res -- M.! (key ++ "_x"), m M.! (key ++ "_y")
+  return $ (\m -> (m M.! (key ++ "_x"), m M.! (key ++ "_y"), length keys, length eqs)) $ getModelDictionary $ res --
 
 -- part1 :: Input -> Output
 part1 input = sbvSolve input "SHOVEL"
