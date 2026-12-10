@@ -24,34 +24,15 @@ import Text.Regex.TDFA ((=~))
 
 data Point = At {srcAt :: String, xy :: (Int, Int)} | Delta {srcDelta :: String, delta :: (Int, Int), destDelta :: String} | Between {srcBetween :: String, half :: String, destBetween :: String} deriving (Eq, Show)
 
-isBetween :: Point -> Bool
-isBetween (Between _ _ _) = True
-isBetween _ = False
-
 isAt :: Point -> Bool
 isAt (At _ _) = True
 isAt _ = False
 
-keyOf :: Point -> String
-keyOf (At key _) = key
-keyOf (Delta key _ _) = key
-keyOf (Between _ key _) = key
-
 type Input = [Point]
 
-type Output = IO String
-
 parseInput :: String -> Input
-parseInput = concat . map snd . concatMap readPoint . lines
+parseInput = map readPoint . lines
   where
-    _merge l l2
-      | isJust atl = [fromJust atl]
-      | isJust atl2 = [fromJust atl2]
-      | otherwise = l ++ l2
-      where
-        atl = find isAt l
-        atl2 = find isAt l2
-
     splitPointAt :: String -> [[String]]
     splitPointAt s = s =~ "(.*) is at (.*),(.*)" :: [[String]]
 
@@ -61,11 +42,11 @@ parseInput = concat . map snd . concatMap readPoint . lines
     splitBetween :: String -> [[String]]
     splitBetween s = s =~ "(.*) is between (.*) and (.*)" :: [[String]]
 
-    readPoint :: String -> [(String, [Point])]
+    readPoint :: String -> Point
     readPoint s
-      | "is at" `isInfixOf` s = let [[_, k, x, y]] = splitPointAt s in [(k, [At k (read x, read y)])]
-      | "from" `isInfixOf` s = let [[_, key, x, y, k2]] = splitDelta s in [(key, [Delta key (read x, read y) k2])]
-      | "between" `isInfixOf` s = let [[_, k, k2, k3]] = splitBetween s in [(k, [Between k2 k k3])]
+      | "is at" `isInfixOf` s = let [[_, k, x, y]] = splitPointAt s in (At k (read x, read y))
+      | "from" `isInfixOf` s = let [[_, key, x, y, k2]] = splitDelta s in (Delta key (read x, read y) k2)
+      | "between" `isInfixOf` s = let [[_, k, k2, k3]] = splitBetween s in (Between k2 k k3)
       | otherwise = error "nooo"
 
 keysOf (At k _) = [k]
@@ -104,7 +85,6 @@ evalEq env (Between k' k k'') = (kx * (literal 2) .== kx' + kx'') .&& (ky * (lit
     (kx', ky') = env M.! k'
     (kx'', ky'') = env M.! k''
 
--- sbvSolve :: Input -> String -> Output
 sbvSolve input key = do
   let inpList = input
 
@@ -117,12 +97,10 @@ sbvSolve input key = do
     let constraints = [evalEq env eq | eq <- eqs]
     return $ sAnd constraints
   -- print $ trace (show res) 1
-  return $ (\m -> (m M.! (key ++ "_x"), m M.! (key ++ "_y"))) $ getModelDictionary $ res --
+  return $ (\m -> (m M.! (key ++ "_x"), m M.! (key ++ "_y"))) $ getModelDictionary $ res
 
--- part1 :: Input -> Output
 part1 input = sbvSolve input "SHOVEL"
 
--- part2 :: Input -> Output
 part2 input = sbvSolve input "X"
 
 day07 :: [String] -> IO ()
