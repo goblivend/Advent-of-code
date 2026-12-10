@@ -11,7 +11,7 @@ This year will do it in Haskell, but might try few days in Rust as well
 - [x] [Day 5](./Day05/README.md) (0.066s)
 - [x] [Day 6](./Day06/README.md) (9.318s)
 - [x] [Day 7](./Day07/README.md) (4.700s)
-- [ ] [Day 8](./Day08/README.md) ()
+- [x] [Day 8](./Day08/README.md) (0.000s)
 - [ ] [Day 9](./Day09/README.md) ()
 - [x] [Day 10](./Day10/README.md) (33.5s)
 - [ ] [Day 11](./Day11/README.md) ()
@@ -69,6 +69,8 @@ This day was quite tricky, it took me several days to get it, and even then I ha
 [Code explanation](./Day07/README.md)
 
 ### Day 8:
+
+This day was nice, it got me thinking on paper, and just pattern finding, without coding for a while, that changed in a good way :D
 
 [Code explanation](./Day08/README.md)
 

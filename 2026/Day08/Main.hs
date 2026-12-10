@@ -2,6 +2,7 @@ module Day08.Main (day08) where
 
 import AOC.Cli (defaultUsage, getDefaultFlags)
 import AOC.Runtime (printRuntime)
+import AOC.Utils (binSearch)
 import Control.Monad (when)
 import Control.Parallel.Strategies (parMap, rseq)
 import Data.List (group, sort, sortOn, subsequences)
@@ -22,32 +23,24 @@ parseInput input = (seed, read start, read len)
   where
     [_ : seed : _, _ : start : _, _ : len : _] = map (splitOn ": ") $ lines input
 
-f n = div (n * (n + 1)) 2
-
-binSearch minn maxn i
-  | minn + 1 >= maxn = minn
-  | f midn < i = binSearch midn maxn i
-  | otherwise = binSearch minn midn i
-  where
-    midn = div (maxn + minn) 2
-
 retro :: String -> Integer -> Char
 retro seed id
   | id <= toInteger (length seed) = (seed !! (integerToInt id - 1))
   | otherwise = retro seed ni
   where
+    f n = div (n * (n + 1)) 2
     ni = ((n - 1) * 2) - dn + 1
     fn = f (n - 1) + 1
     dn = iforn - fn
     iforn = id - toInteger (length seed)
-    n = 1 + binSearch 0 iforn iforn
+    n = 1 + binSearch f 0 iforn iforn
 
 part1 :: Input -> Output
 part1 (seed, start, len) = map (retro seed) $ ids
   where
     ids = take (integerToInt len) [start ..]
 
--- part2 :: Input -> Int
+part2 :: Input -> Output
 part2 (seed, start, len) = part1 (seed, start + 100000000000000, len)
 
 day08 :: [String] -> IO ()

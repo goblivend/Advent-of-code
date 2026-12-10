@@ -1,4 +1,4 @@
-module AOC.Utils (allEq, allNeighbours, cartDist, directNeighbours, pairs, toTuple, (.:)) where
+module AOC.Utils (allEq, allNeighbours, binSearch, cartDist, directNeighbours, pairs, toTuple, (.:)) where
 
 import Data.List (tails)
 
@@ -26,3 +26,11 @@ pairs l = [(x, y) | (x : rest) <- tails l, y <- rest]
 toTuple :: [a] -> (a, a)
 toTuple (a : b : _) = (a, b)
 toTuple _ = error "Not enough elements in list to call toTuple"
+
+binSearch :: forall a b. (Num a, Integral a, Num b, Ord b) => (a -> b) -> a -> a -> b -> a
+binSearch f minn maxn i
+  | minn + 1 >= maxn = minn
+  | f midn < i = binSearch f midn maxn i
+  | otherwise = binSearch f minn midn i
+  where
+    midn = (maxn + minn) `div` 2
