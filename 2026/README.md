@@ -13,7 +13,7 @@ This year will do it in Haskell, but might try few days in Rust as well
 - [ ] [Day 7](./Day07/README.md) ()
 - [ ] [Day 8](./Day08/README.md) ()
 - [ ] [Day 9](./Day09/README.md) ()
-- [ ] [Day 10](./Day10/README.md) ()
+- [x] [Day 10](./Day10/README.md) (33.5s)
 - [ ] [Day 11](./Day11/README.md) ()
 - [ ] [Day 12](./Day12/README.md) ()
 
@@ -76,6 +76,8 @@ This day was quite challenging, especially to make it clean and fast.
 
 
 ### Day 10:
+
+Going back to some easier solutions for which I manage to get both solutions on a single day felt nice, this way I can go back and try to fix the earlier ones
 
 [Code explanation](./Day10/README.md)
 

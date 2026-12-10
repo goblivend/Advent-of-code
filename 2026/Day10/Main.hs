@@ -22,80 +22,65 @@ import Debug.Trace
 data Cell = Path | Shelter | Robot | Crystal deriving (Eq, Show, Ord)
 
 type Region = Map (Int, Int) Cell
+type Bots = [(Int, Int)]
 
-type Input = [Region]
+type Input = [(Region, Bots)]
 
 type Output = Int
 
 parseInput :: String -> Input
-parseInput = map (mapRegion . lines) . splitOn "\n\n"
+parseInput = map (makeInput . mapRegion . lines) . splitOn "\n\n"
   where
     mapC '.' = Path
     mapC '@' = Robot
     mapC 'S' = Shelter
     mapC '#' = Crystal
     mapC c = error ("Not supposed to see :" ++ show c)
-    mapRegion = M.fromList . concat . map (\(y, l) -> map (\(x, c) -> ((x, y), mapC c)) $ zip [0 ..] l) . zip [0 ..]
 
--- findShelter2 :: Region -> Map Int ((Int, Int), (Set (Int, Int))) -> Int
--- findShelter2 grid bots
---   | M.null bots || length nBots == 0 = 1
---   | trace (show (length possibleBots, M.size bots, bots)) otherwise = 1 + minimum (map (findShelter2 grid) nBots)
---   where
---     removeShelterBots = M.fromAscList . filter (not . (== Shelter) . (grid M.!) . fst . snd) . M.toAscList
---     nBots = map removeShelterBots possibleBots
---     botsPos (p, s) = map (\p' -> (p', S.insert p s)) . filter (`S.notMember` s) . filter ((/= Crystal) . (grid M.!)) . filter (`M.member` grid) $ directNeighbours p
+    mapRegion = M.fromList . filter ((/= Crystal) . snd) . concat  . map (\(y, l) -> map (\(x, c) -> ((x, y), mapC c)) $ zip [0 ..] l) . zip [0 ..]
+    makeInput region = (grid, bots)
+      where
+        bots = map fst . filter ((== Robot) . snd) $ M.toList region
+        grid = foldl (\g b -> M.insert b Path g) region bots
 
---     possibleBots = concat [map (\e -> M.insert b e bots) (botsPos (bots M.! b)) | b <- M.keys bots]
-
-findShelter :: Region -> [((Int, Int), (Set (Int, Int)))] -> Int -- input malformed, need to be careful about bot collision, but bots seem to be separated
-findShelter grid bots = sum $ map (\(p, s) -> bfs (S.singleton p) s) bots
+findShelter :: Region -> [(Int, Int)] -> Int -- input malformed, need to be careful about bot collision, but bots seem to be separated
+findShelter grid bots = sum $ map (uncurry bfs) paramBots
   where
+    paramBots = map (S.singleton &&& const S.empty) bots
     bfs ps seen
-      | any ((== Shelter) . (grid M.!)) $ S.toList ps = 0
+      | any ((== Shelter) . (grid M.!))  ps = 0
       | otherwise = 1 + bfs (nps) (S.union ps seen)
       where
-        botsPos = filter (`S.notMember` seen) . filter ((/= Crystal) . (grid M.!)) . filter (`M.member` grid) . directNeighbours
+        botsPos = filter (`S.notMember` seen) . filter (`M.member` grid) . directNeighbours
         nps = S.fromList $ concatMap botsPos $ S.toList ps
 
--- part1 :: Input -> Int
-part1 = product . map _findShelter
-  where
-    _findShelter grid = findShelter ngrid paramBots
-      where
-        paramBots = map (id &&& const S.empty) bots
-        bots = map fst . filter ((== Robot) . snd) $ M.toList grid
-        ngrid = foldl (\g b -> M.insert b Path g) grid bots
+part1 :: Input -> Int
+part1 = product . map (uncurry findShelter)
 
 left (x, y) = (x + 1, y)
-
 right (x, y) = (x - 1, y)
-
 up (x, y) = (x, y - 1)
-
 down (x, y) = (x, y + 1)
 
-findShelter2 :: Region -> Set [(Int, Int)] -> Set [(Int, Int)] -> Int
-findShelter2 grid seen bots
-  | any (all ((== Shelter) . (grid M.!))) $ S.toList bots = 0
-  | otherwise = 1 + findShelter2 grid nseen nBots
+findShelter2 :: Set [(Int, Int)] -> Int -> Region -> Set [(Int, Int)] -> Int
+findShelter2 seen acc grid bots
+  | S.size bots == 0 = 0 -- in case my conditions are too restrictive I would like some indication
+  | any (all ((== Shelter) . (grid M.!))) bots = acc
+  | otherwise = findShelter2 nseen (acc + 1) grid nBots
   where
-    nseen = S.union seen bots
-    nBots = S.difference nbotsPotential nseen
-    move op b
-      | b' `M.notMember` grid || Crystal == grid M.! b' = b
-      | otherwise = b'
+    nseen = {-# SCC nseen #-} S.union seen bots
+    nBots = {-# SCC nBots #-} S.difference nbotsPotential nseen
+    move op b = if b' `M.notMember` grid then b else b'
       where
         b' = op b
-    nbotsPotential = S.fromList $ concatMap (\bs -> [map (move op) bs | op <- [left, right, up, down]]) $ S.toList bots
+    nbotsPotential = {-# SCC nBotsPotential #-} S.fromList . concat $ S.map (\bs -> {-# SCC eachPotential #-} [map (move op) bs | op <- [left, right, up, down]]) $ bts
 
--- part2 :: Input -> Int
-part2 = map _findShelter
-  where
-    _findShelter grid = findShelter2 ngrid S.empty (S.singleton bots)
-      where
-        bots = map fst . filter ((== Robot) . snd) $ M.toList grid
-        ngrid = foldl (\g b -> M.insert b Path g) grid bots
+    bts = if (acc >= 10 && acc <= 30) || (acc `mod` 30 == 0) then goodBots else bots
+    goodBots = S.fromList $ take 500 $ sortOn (findShelter grid) $ S.toList bots
+
+part2 :: Input -> Int
+part2 = product . map (uncurry (findShelter2 S.empty 0). second (S.singleton))
+
 
 day10 :: [String] -> IO ()
 day10 args = do
