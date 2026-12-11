@@ -14,7 +14,7 @@ This year will do it in Haskell, but might try few days in Rust as well
 - [x] [Day 8](./Day08/README.md) (0.000s)
 - [ ] [Day 9](./Day09/README.md) ()
 - [x] [Day 10](./Day10/README.md) (33.5s)
-- [ ] [Day 11](./Day11/README.md) ()
+- [x] [Day 11](./Day11/README.md) (0.815s)
 - [ ] [Day 12](./Day12/README.md) ()
 
 ---
@@ -86,6 +86,8 @@ Going back to some easier solutions for which I manage to get both solutions on 
 [Code explanation](./Day10/README.md)
 
 ### Day 11:
+
+Today was again a nice relatively simple puzzle, you just had to know the trick about using bounds instead of calculating each possibility, but I've used this trick in other years so it was fine
 
 [Code explanation](./Day11/README.md)
 

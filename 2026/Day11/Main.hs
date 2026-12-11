@@ -14,24 +14,25 @@ import Data.Maybe (fromJust, isJust, listToMaybe)
 import Data.Tuple.Extra (first, second)
 import Debug.Trace
 
-data Instruction = Add (Integer) | Subtract (Integer) deriving (Eq, Show, Ord)
+data Instruction = Add (Int) | Subtract (Int) deriving (Eq, Show, Ord)
 
-data Cond = Lower (Integer) | Higher (Integer) deriving (Eq, Show, Ord)
+data Cond = Lower (Int) | Higher (Int) deriving (Eq, Show, Ord)
 
 type Input = [(Instruction, Maybe Cond)]
 
-type Output = Integer
+type Output = Int
 
 parseInput :: String -> Input
 parseInput = map (parseLine . splitOn " = ") . lines
   where
     parseCond "" = Nothing
-    parseCond ('<' : ' ' : v) = Just (Lower (read v))
-    parseCond ('>' : ' ' : v) = Just (Higher (read v))
+    parseCond ('<' : _ : v) = Just (Lower (read v))
+    parseCond ('>' : _ : v) = Just (Higher (read v))
 
     parseInstruct instruct
       | "acc + " `isPrefixOf` instruct = (Add $ read (drop 6 instruct))
       | " - acc" `isSuffixOf` instruct = (Subtract $ read minus)
+      | otherwise = error instruct
       where
         (minus : _) = splitOn " - acc" instruct
 
@@ -59,31 +60,20 @@ mapInstr acc (f, cond)
 unExecInstr (Add n) acc = acc - n
 unExecInstr (Subtract n) acc = n - acc
 
-solutionsOf :: (Instruction, Maybe Cond) -> [Integer] -> [[Integer]]
+solutionsOf :: (Instruction, Maybe Cond) -> [Int] -> [[Int]]
 solutionsOf (e, Nothing) [mini, maxi] = [sort [unExecInstr e mini, unExecInstr e maxi]]
 solutionsOf (e, Just (Higher n)) [mini, maxi] =
-  trace
-    (show (e, (mini, maxi), Higher n, (umini, umaxi)))
-    [[mini, maxi] | maxi <= n]
+  [[mini, maxi] | maxi <= n]
     ++ [sort [umini, umaxi] | n < umini]
-    ++ [sort [umaxi, n + 1] | n < umaxi]
-    ++ [sort [mini, n] | umini <= n && n <= maxi]
+    ++ [sort [n + 1, umaxi] | umini < n && n < umaxi]
+    ++ [sort [mini, n] | mini <= n && n <= maxi]
   where
-    -- new Op 7 [[2380,2381],[2384,2385]]
-    -- (Add 1, (2380, 2381), Higher 2380, (2379, 2380))
-    -- (Add 1, (2384, 2385), Higher 2380, (2383, 2384))
-    -- [[2380, 2380], [2381, 2384], [2383, 2384]]
-    -- (2380, 2381)
-    -- (2384, 2383)
-
     [umini, umaxi] = sort [unExecInstr e mini, unExecInstr e maxi]
 solutionsOf (e, Just (Lower n)) [mini, maxi] =
-  trace
-    (show (e, (mini, maxi), Lower n, (umini, umaxi)))
-    [[mini, maxi] | min mini maxi >= n]
+  [[mini, maxi] | min mini maxi >= n]
     ++ [sort [umini, umaxi] | umaxi < n]
     ++ [sort [umini, n - 1] | umini <= n && n <= umaxi]
-    ++ [sort [n, maxi] | mini <= n && n <= umaxi]
+    ++ [sort [n, maxi] | mini <= n && n <= maxi]
   where
     [umini, umaxi] = sort [unExecInstr e mini, unExecInstr e maxi]
 
@@ -91,10 +81,10 @@ mergeBounds [] = []
 mergeBounds [e] = [e]
 mergeBounds ([mini, maxi] : [mini', maxi'] : l)
   | maxi < mini' - 1 = [mini, maxi] : mergeBounds ([mini', maxi'] : l)
-  | otherwise = trace (show (maxi, mini')) mergeBounds ([mini, max maxi maxi'] : l)
+  | otherwise = mergeBounds ([mini, max maxi maxi'] : l)
 
--- part2 :: Input -> Int
-part2 ops = sum . map (\[i, j] -> j - i + 1) . (\e -> trace (show e) e) . foldl (\vs (i, op) -> trace ("new Op " ++ (show i) ++ " " ++ show (vs)) (mergeBounds . (\e -> trace (show e) e) . sort $ nub $ concat $ parMap rseq (solutionsOf op) vs)) [[2026, 2026]] . reverse . zip [0 ..] $ ops
+part2 :: Input -> Output
+part2 = sum . map (\[i, j] -> j - i + 1) . foldl (\vs op -> mergeBounds . sort $ concatMap (solutionsOf op) vs) [[2026, 2026]] . reverse
 
 day11 :: [String] -> IO ()
 day11 args = do
