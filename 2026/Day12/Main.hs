@@ -10,7 +10,7 @@ import Control.Monad (when)
 import Data.List (group, sort, sortOn, subsequences)
 import Data.List.Extra (maximumOn, minimumOn, splitOn)
 import Data.Map (Map)
-import Data.Map qualified as M (adjust, assocs, delete, elems, filter, fromAscList, fromList, insert, keys, lookup, member, notMember, null, size, unions, upsert, (!))
+import Data.Map qualified as M (adjust, assocs, delete, elems, filter, fromAscList, fromList, insert, keys, lookup, member, notMember, null, size, unions, upsert, (!), keysSet)
 import Data.Maybe (fromJust, isJust, listToMaybe)
 import Data.Set (Set)
 import Data.Set qualified as S
@@ -19,6 +19,10 @@ import Debug.Trace
 import GHC.Stack (HasCallStack)
 
 data Side = LeftSide | RightSide | UpSide | DownSide deriving (Eq, Ord, Show)
+
+sides:: [Side]
+sides = [LeftSide, RightSide, UpSide, DownSide]
+
 
 type RecursiveMap = Map (Int, Int) Char
 
@@ -69,27 +73,39 @@ solveMundanes mp = M.fromList $ filter (not . M.null . snd) [(sideToPos start,) 
     right = head $ reverse $ sortOn fst mapl
     down = head $ reverse $ sortOn snd mapl
 
-solve :: Map (Int, Int) (Map (Int, Int) Int) -> Map (Int, Int) (Map (Int, Int) Int)
-solve acc = res -- trace (show (sortOn snd $ M.keys acc))
-  where -- trace ("SOLVE : " ++ show res ++ "\nACC:" ++ show acc ++ "\nLefts: " ++ show lefts ++ "\nRights: " ++ show rights ++ "\nUps: " ++ show ups ++ "\nDowns: " ++ show downs)
-    res = M.fromList $ filter (not . M.null . snd) [(startP,) $ M.fromList $ filter ((/= -1) . snd) [(endP,) $ dfs S.empty endP startP | endS <- [LeftSide, RightSide, UpSide, DownSide], endP <- sideToPos endS, startP /= endP] | startS <- [LeftSide, RightSide, UpSide, DownSide], startP <- sideToPos startS]
-    dfs seen end start -- TODO: improve
-      | start == end = 0
-      | start `M.notMember` acc || neighDists == [] = -1
-      | trace (show (S.size seen, start, end, sum $ map length $ map M.elems $ M.elems acc)) otherwise = minimum neighDists
+biject :: Ord k =>  Map k (Map k a) -> Map k (Map k a)
+biject mp = {-# SCC biject #-}M.fromList $ filter (not . M.null . snd) [(k, M.fromList [(k', fromJust $ get k k') |k' <- keys, isJust (get k k')]) |k <- keys]
+  where
+    get k k'
+      | k `M.member` mp && k' `M.member` mk = Just $  mk M.! k'
+      | k' `M.member` mp && k `M.member` mk' = Just $ mk' M.! k
+      | otherwise = Nothing
       where
-        neighDists = filter (/= -1) $ map getRes $ filter (`S.notMember` seen) . M.keys $ neighbs
-        getRes n
-          | dfsRes /= -1 = (neighbs ! n) + dfsRes
-          | otherwise = -1
-          where
-            dfsRes = dfs (S.insert start seen) end n
-        neighbs = acc ! start
+        mk = mp M.! k
+        mk' = mp M.! k'
+
+    keys = S.toList . S.union (M.keysSet mp) . S.unions . map M.keysSet . M.elems $ mp
+
+solve :: Map (Int, Int) (Map (Int, Int) Int) -> Map (Int, Int) (Map (Int, Int) Int)
+solve acc = {-# SCC solve #-} biject res -- trace (show (sortOn snd $ M.keys acc))
+  where -- trace ("SOLVE : " ++ show res ++ "\nACC:" ++ show acc ++ "\nLefts: " ++ show lefts ++ "\nRights: " ++ show rights ++ "\nUps: " ++ show ups ++ "\nDowns: " ++ show downs)
+    res =  M.fromList $ [(startP,) $ M.fromList $ {-# SCC dfs #-} dfs S.empty (S.fromList $ filter (/= startP) anySide) [(startP, 0)] | startP <- anySide]
+    dfs seen ends curr -- TODO: improve
+      | S.null ends = [] -- Found everything I needed to find
+      | curr == [] = [] -- Have no more leads
+      | e `S.member` seen = dfs seen ends tailCurr
+      | otherwise = [(e, d)| e `S.member` ends] ++ dfs (S.insert e seen) (S.delete e ends) nCurr
+      where
+        ((e, d):tailCurr) = sortOn snd curr
+        neighbsMp = acc ! e
+        neighbsK = M.keys neighbsMp
+        nCurr = (tailCurr ++) . map (second (+d) . (id &&& (neighbsMp M.!))) $ neighbsK
 
     accK = M.keys acc
     maxX = maximum $ map fst accK
     maxY = maximum $ map snd accK
 
+    anySide = concatMap sideToPos sides
     sideToPos LeftSide = lefts
     sideToPos RightSide = rights
     sideToPos UpSide = ups
@@ -108,7 +124,7 @@ go DownSide (x, y) = (x, y + 1)
 dist (x, y) (x', y') = abs (x - x') + abs (y - y')
 
 buildMap :: RecursiveMap -> Map Char (Map (Int, Int) (Map (Int, Int) Int)) -> Map (Int, Int) (Map (Int, Int) Int)
-buildMap recMp acc = bridge . M.unions $ map (buildSecMap) $ M.keys recMp
+buildMap recMp acc = {-# SCC buildMap #-}  bridge . M.unions $ map (buildSecMap) $ M.keys recMp
   where
     mapSide = (+ 1) . maximum $ map fst $ M.keys recMp
     -- DONE: each different cell's sols
@@ -122,12 +138,10 @@ buildMap recMp acc = bridge . M.unions $ map (buildSecMap) $ M.keys recMp
       where
         m = acc ! (recMp ! ij)
 
--- END                 DIST                FROM            RESs         MAP CHOICES                                                         out of bounds
-
 solveRec :: Input -> Int -> Char -> Map (Char, Int) (Map (Int, Int) (Map (Int, Int) Int)) -> Map (Char, Int) (Map (Int, Int) (Map (Int, Int) Int))
 solveRec input depth cell acc
   | (cell, depth) `M.member` acc = acc
-  | otherwise = trace (show (cell, depth)) new_acc
+  | otherwise = {-# SCC solveRec #-}trace (show (cell, depth)) new_acc
   where
     new_acc = M.insert (cell, depth) (solve $ buildMap recMp unDepthed) nacc
     unDepthed :: Map Char (Map (Int, Int) (Map (Int, Int) Int))
@@ -136,7 +150,7 @@ solveRec input depth cell acc
     nacc = foldl (\a c -> solveRec input (depth - 1) c a) acc $ filter ((`M.notMember` acc) . (,depth - 1)) $ M.elems recMp
 
 -- part1 :: Input -> Output
-part1 input = ks -- sortOn (snd) [((l, r), (resMp ! l) ! r) | l <- leftKs, r <- rightKs, r `M.member` (resMp ! l)] -- snd . head $
+part1 input = {-# SCC p1 #-} sortOn (snd) [((l, r), (resMp ! l) ! r) | l <- leftKs, r <- rightKs, r `M.member` (resMp ! l)] -- snd . head $
   where
     ks = M.keys resMp
     right = maximum $ map fst ks
@@ -145,7 +159,7 @@ part1 input = ks -- sortOn (snd) [((l, r), (resMp ! l) ! r) | l <- leftKs, r <- 
     resMp =
       (! (c, n)) $ solveRec input n c acc
     c = 'T'
-    n =1
+    n = 2
     k = M.keys input
     acc :: Map (Char, Int) (Map (Int, Int) (Map (Int, Int) Int))
     acc = M.fromList $ map ((id &&& const 0) &&& (solveMundanes . snd . (input !))) k
