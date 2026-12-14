@@ -1,6 +1,10 @@
-module AOC.Utils (allEq, allNeighbours, binSearch, cartDist, directNeighbours, pairs, toTuple, (.:)) where
+module AOC.Utils (allEq, biject, allNeighbours, binSearch, cartDist, directNeighbours, mergeSorted, mergeSortedOn, pairs, toTuple, (.:)) where
 
 import Data.List (tails)
+import Data.Map (Map)
+import Data.Map qualified as M (elems, fromList, keysSet, member, null, (!))
+import Data.Maybe (fromJust, isJust)
+import Data.Set qualified as S (toList, union, unions)
 
 infixr 8 .:
 
@@ -34,3 +38,34 @@ binSearch f minn maxn i
   | otherwise = binSearch f minn midn i
   where
     midn = (maxn + minn) `div` 2
+
+mergeSorted :: Ord a => [a] -> [a] -> [a]
+mergeSorted [] l = l
+mergeSorted l [] = l
+mergeSorted (e:l) (e':l')
+  | e == e' = e:e': mergeSorted l l'
+  | e < e' = e: mergeSorted l (e':l')
+  | otherwise = e': mergeSorted (e:l) l'
+
+mergeSortedOn :: Ord b => (a -> b) -> [a] -> [a] -> [a]
+mergeSortedOn _ [] l = l
+mergeSortedOn _ l [] = l
+mergeSortedOn f (e:l) (e':l')
+  | fe == fe' = e:e': mergeSortedOn f l l'
+  | fe < fe' = e: mergeSortedOn f l (e':l')
+  | otherwise = e': mergeSortedOn f (e:l) l'
+    where
+      fe = f e
+      fe' = f e'
+
+biject :: Ord k => Map k (Map k a) -> Map k (Map k a)
+biject mp = {-# SCC biject #-} M.fromList $ filter (not . M.null . snd) [(k, M.fromList [(k', fromJust $ get k k') | k' <- keys, isJust (get k k')]) | k <- keys]
+  where
+    get k k'
+      | k `M.member` mp && k' `M.member` mk = Just $ mk M.! k'
+      | k' `M.member` mp && k `M.member` mk' = Just $ mk' M.! k
+      | otherwise = Nothing
+      where
+        mk = mp M.! k
+        mk' = mp M.! k'
+    keys = S.toList . S.union (M.keysSet mp) . S.unions . map M.keysSet . M.elems $ mp

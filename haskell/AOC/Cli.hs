@@ -45,7 +45,7 @@ getDefaultFlagsFinalDay year day args = (help, input, True)
   where
     (flags, _, _) = getOpt (ReturnInOrder Input) defaultOptionsFinalDay args
     help = Help `elem` flags
-    input = orDefault (defaultInput year day) [f | Input f <- flags]
+    input = orDefault (defaultInput year day) [inputFolder year day ++ f | Input f <- flags]
 
 defaultUsage :: Int -> Int -> IO ()
 defaultUsage year day = usage year day defaultOptions

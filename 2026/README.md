@@ -15,7 +15,7 @@ This year will do it in Haskell, but might try few days in Rust as well
 - [ ] [Day 9](./Day09/README.md) ()
 - [x] [Day 10](./Day10/README.md) (33.5s)
 - [x] [Day 11](./Day11/README.md) (0.815s)
-- [ ] [Day 12](./Day12/README.md) ()
+- [x] [Day 12](./Day12/README.md) (1.980s)
 
 ---
 
@@ -92,5 +92,11 @@ Today was again a nice relatively simple puzzle, you just had to know the trick 
 [Code explanation](./Day11/README.md)
 
 ### Day 12:
+
+This puzzle was complex at first and did not seem that interesting, but it ended up quite nice.
+
+It took me several days to solve because I could not find a small bug that needed lots of data to appear...
+
+Although it ended up fun not sure I learned a lot sadly
 
 [Code explanation](./Day12/README.md)

@@ -5,7 +5,7 @@ license:            MIT
 build-type:         Simple
 
 common warnings
-    ghc-options: -Wall -O2 -threaded
+    ghc-options: -Wall -O2 -threaded -g
 
 common days_new
     other-modules: Day01.Main,
@@ -29,6 +29,7 @@ library AOC
                      AOC.Image,
                      AOC.Utils
     build-depends: base,
+                    containers,
                     JuicyPixels,
 
 
@@ -48,7 +49,7 @@ library AOC2025
                     split,
                     matrix,
                     regex-tdfa,
-                    containers,
+                    containers >= 0.8.1,
                     Unique,
                     JuicyPixels,
                     parallel,
