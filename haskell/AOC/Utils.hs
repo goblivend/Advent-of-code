@@ -1,8 +1,10 @@
-module AOC.Utils (allEq, biject, allNeighbours, binSearch, cartDist, directNeighbours, mergeSorted, mergeSortedOn, pairs, toTuple, (.:)) where
+module AOC.Utils (allEq, biject, allNeighbours, binSearch, cartDist, colors, directNeighbours, inBound, mergeSorted, mergeSortedOn, pairs, resetColor, toTuple, (.:), (!)) where
 
 import Data.List (tails)
 import Data.Map (Map)
 import Data.Map qualified as M (elems, fromList, keysSet, member, null, (!))
+import Data.Matrix (Matrix)
+import Data.Matrix qualified as Mat
 import Data.Maybe (fromJust, isJust)
 import Data.Set qualified as S (toList, union, unions)
 
@@ -69,3 +71,20 @@ biject mp = {-# SCC biject #-} M.fromList $ filter (not . M.null . snd) [(k, M.f
         mk = mp M.! k
         mk' = mp M.! k'
     keys = S.toList . S.union (M.keysSet mp) . S.unions . map M.keysSet . M.elems $ mp
+
+colors :: [String]
+colors = ["\\\\e[31m", "\\\\e[32m", "\\\\e[33m", "\\\\e[34m", "\\\\e[35m", "\\\\e[36m", "\\\\e[90m", "\\\\e[91m", "\\\\e[92m", "\\\\e[93m", "\\\\e[94m", "\\\\e[95m", "\\\\e[96m"]
+
+resetColor :: String
+resetColor = "\\\\e[0m"
+
+(!) :: (Ord k, Show k) => Map k a -> k -> a
+(!) m k
+  | k `M.member` m = m M.! k
+  | otherwise = error ("Not a member of map " ++ show k)
+
+inBound :: Matrix a -> (Int, Int) -> Bool
+inBound mat (x, y) = x > 0 && y > 0 && x <= w && y <= h
+  where
+    h = Mat.nrows mat
+    w = Mat.ncols mat

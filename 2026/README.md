@@ -12,7 +12,7 @@ This year will do it in Haskell, but might try few days in Rust as well
 - [x] [Day 6](./Day06/README.md) (9.318s)
 - [x] [Day 7](./Day07/README.md) (4.700s)
 - [x] [Day 8](./Day08/README.md) (0.000s)
-- [ ] [Day 9](./Day09/README.md) ()
+- [x] [Day 9](./Day09/README.md) (7.612s)
 - [x] [Day 10](./Day10/README.md) (33.5s)
 - [x] [Day 11](./Day11/README.md) (0.815s)
 - [x] [Day 12](./Day12/README.md) (1.980s)
@@ -76,8 +76,13 @@ This day was nice, it got me thinking on paper, and just pattern finding, withou
 
 ### Day 9:
 
-[Code explanation](./Day09/README.md)
+This one was quite long to solve for me, it was the last one.
 
+I got stuck with a usual dfs, then got unstuck when I saw that there was a lot of small groups, and small patches of unsolved cells, so coloring the graph made it easy to filter through possible solutions
+
+Also had fun with a visualisation.
+
+[Code explanation](./Day09/README.md)
 
 ### Day 10:
 

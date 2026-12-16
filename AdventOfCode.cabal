@@ -30,6 +30,7 @@ library AOC
                      AOC.Utils
     build-depends: base,
                     containers,
+                    matrix,
                     JuicyPixels,
 
 
