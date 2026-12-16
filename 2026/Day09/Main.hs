@@ -185,8 +185,8 @@ dfs d start mat
   | unsolvables > 0 = Nothing
   | isLeft eNextCell && finished = Just mat
   | isLeft eNextCell = trace ("Backtrack") Nothing
-  | trace ("At:" ++ show d ++ ", Checking: " ++ show (unsetM, length matrices, (damX, damY), choices) ++ "\n" ++ showGrid mat) (otherwise) = fromMaybe Nothing $ find isJust $ map (dfs (d + 1) (damX, damY)) $ matrices
-  where
+  | otherwise = fromMaybe Nothing $ find isJust $ map (dfs (d + 1) (damX, damY)) $ matrices
+  where -- trace ("At:" ++ show d ++ ", Checking: " ++ show (unsetM, length matrices, (damX, damY), choices) ++ "\n" ++ showGrid mat)
     matrices :: [Input]
     matrices = map (maxFill) $ map (\c -> Mat.setElem c (damY, damX) mat) choices -- {- maxFill -} $
     choices = nub $ connectMultiple (damX, damY) connections (filter (\(x, y) -> Damaged /= mat Mat.! (y, x)) connections)
@@ -209,13 +209,16 @@ dfs d start mat
     h = Mat.nrows mat
     w = Mat.ncols mat
 
+    -- allCycles =
+    setted = filter (\(x, y) -> (mat Mat.! (y, x)) `notElem` [Damaged, Blocked]) [(x, y) | x <- [1 .. w], y <- [1 .. h]]
+
 unsetCells mat = filter (\(x, y) -> (mat Mat.! (y, x)) == Damaged) [(x, y) | x <- [1 .. w], y <- [1 .. h]]
   where
     h = Mat.nrows mat
     w = Mat.ncols mat
 
 -- part2 :: Input -> Int
-part2 mat = evalMat . fromJust $ dfs 1 start (maxFill mat)
+part2 mat = trace (showGrid $ maxFill mat) evalMat . fromJust $ dfs 1 start (maxFill mat)
   where
     start = head $ filter (\(x, y) -> (mat Mat.! (y, x)) `notElem` [Damaged, Blocked]) [(x, y) | x <- [1 .. w], y <- [1 .. h]]
     h = Mat.nrows mat
